@@ -1,0 +1,36 @@
+import { createSlice } from '@reduxjs/toolkit';
+
+const initialState = {
+  items: [],
+};
+
+export const cartSlice = createSlice({
+  name: 'cart',
+  initialState,
+  reducers: {
+    // Reducer function to add an item to the cart
+    addItem: (state, action) => {
+      const existingItem = state.items.find(item => item.id === action.payload.id);
+      if (!existingItem) {
+          const newItem = { ...action.payload, quantity: 1 };
+          state.items.push(newItem);
+      }
+    },
+    // Reducer function to remove an item completely
+    removeItem: (state, action) => {
+      state.items = state.items.filter(item => item.id !== action.payload.id);
+    },
+    // Reducer function to change the quantity of an item
+    updateQuantity: (state, action) => {
+      const { id, quantity } = action.payload;
+      const itemToUpdate = state.items.find(item => item.id === id);
+      if (itemToUpdate) {
+        itemToUpdate.quantity = quantity;
+      }
+    },
+  },
+});
+
+export const { addItem, removeItem, updateQuantity } = cartSlice.actions;
+
+export default cartSlice.reducer;

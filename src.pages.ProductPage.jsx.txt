@@ -1,0 +1,65 @@
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { addItem } from '../features/cart/CartSlice';
+import Header from '../components/Header';
+
+// Mock Data for plants
+const plants = [
+    { id: 1, name: 'Snake Plant', price: 25.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Snake+Plant', category: 'Low Light' },
+    { id: 2, name: 'Monstera Deliciosa', price: 45.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Monstera', category: 'Bright, Indirect Light' },
+    { id: 3, name: 'ZZ Plant', price: 28.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=ZZ+Plant', category: 'Low Light' },
+    { id: 4, name: 'Fiddle Leaf Fig', price: 60.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Fiddle+Leaf', category: 'Bright, Indirect Light' },
+    { id: 5, name: 'Pothos', price: 18.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Pothos', category: 'Hanging Plants' },
+    { id: 6, name: 'Spider Plant', price: 15.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Spider+Plant', category: 'Hanging Plants' }
+];
+
+const plantsByCategory = plants.reduce((acc, plant) => {
+    (acc[plant.category] = acc[plant.category] || []).push(plant);
+    return acc;
+}, {});
+
+function ProductPage() {
+  const dispatch = useDispatch();
+  const cartItems = useSelector(state => state.cart.items);
+
+  const handleAddToCart = (plant) => {
+    dispatch(addItem(plant));
+  };
+
+  return (
+    <>
+      <Header />
+      <main className="container">
+        <h2>Our Houseplant Collection</h2>
+        <div id="product-list">
+          {Object.entries(plantsByCategory).map(([category, plantsInCategory]) => (
+            <div key={category}>
+              <h3>{category}</h3>
+              <div className="product-category">
+                {plantsInCategory.map(plant => {
+                  const isInCart = cartItems.some(item => item.id === plant.id);
+                  return (
+                    <div className="product-card" key={plant.id}>
+                      <img src={plant.thumbnail} alt={plant.name} />
+                      <h4>{plant.name}</h4>
+                      <p>${plant.price.toFixed(2)}</p>
+                      <button 
+                        className="btn" 
+                        onClick={() => handleAddToCart(plant)} 
+                        disabled={isInCart}
+                      >
+                        {isInCart ? 'Added to Cart' : 'Add to Cart'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
+    </>
+  );
+}
+
+export default ProductPage;
