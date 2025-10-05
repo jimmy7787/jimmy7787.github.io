@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Plants - GreenThumb</title>
+    <style>
+        body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;background-color:#f4f4f4;color:#333}header{background-color:#2c5e3f;color:#fff;padding:15px 30px;box-shadow:0 2px 5px rgba(0,0,0,.2)}nav{display:flex;justify-content:space-between;align-items:center}.nav-link{color:#fff;text-decoration:none;font-size:1.2em;font-weight:700}.cart-icon{font-size:1.5em}.container{max-width:1200px;margin:30px auto;padding:0 20px}h2{color:#2c5e3f;border-bottom:2px solid #ddd;padding-bottom:10px;margin-bottom:20px}h3{color:#4a4a4a;margin-top:40px}#product-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}.product-card{background-color:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.1);transition:transform .2s}.product-card:hover{transform:translateY(-5px)}.product-card img{width:100%;height:200px;object-fit:cover;border-radius:4px;margin-bottom:15px}.product-card h4{margin:0 0 10px;font-size:1.2em}.product-card p{margin:0 0 15px;font-weight:700;color:#2c5e3f}.btn{background-color:#4CAF50;color:#fff;padding:12px 25px;text-align:center;text-decoration:none;display:inline-block;font-size:16px;border:none;border-radius:5px;cursor:pointer;transition:background-color .3s}.btn:hover{background-color:#45a049}.btn:disabled{background-color:#ccc;cursor:not-allowed}
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="products.html" class="nav-link">Products</a>
+            <a href="cart.html" class="nav-link">
+                <div class="cart-icon">
+                    🛒 <span id="cart-count">0</span>
+                </div>
+            </a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Our Houseplant Collection</h2>
+        <div id="product-list">
+            </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const plants = [
+                { id: 1, name: 'Snake Plant', price: 25.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Snake+Plant', category: 'Low Light' },
+                { id: 2, name: 'Monstera Deliciosa', price: 45.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Monstera', category: 'Bright, Indirect Light' },
+                { id: 3, name: 'ZZ Plant', price: 28.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=ZZ+Plant', category: 'Low Light' },
+                { id: 4, name: 'Fiddle Leaf Fig', price: 60.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Fiddle+Leaf', category: 'Bright, Indirect Light' },
+                { id: 5, name: 'Pothos', price: 18.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Pothos', category: 'Hanging Plants' },
+                { id: 6, name: 'Spider Plant', price: 15.00, thumbnail: 'https://via.placeholder.com/300x200.png?text=Spider+Plant', category: 'Hanging Plants' }
+            ];
+
+            let cart = JSON.parse(localStorage.getItem('shoppingCart')) || [];
+
+            const saveCart = () => {
+                localStorage.setItem('shoppingCart', JSON.stringify(cart));
+            };
+
+            const updateCartIcon = () => {
+                const cartCountElement = document.getElementById('cart-count');
+                if (cartCountElement) {
+                    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                    cartCountElement.textContent = totalItems;
+                }
+            };
+
+            const renderProducts = () => {
+                const productList = document.getElementById('product-list');
+                if (!productList) return;
+
+                const plantsByCategory = plants.reduce((acc, plant) => {
+                    (acc[plant.category] = acc[plant.category] || []).push(plant);
+                    return acc;
+                }, {});
+
+                productList.innerHTML = '';
+
+                for (const category in plantsByCategory) {
+                    const categoryTitle = document.createElement('h3');
+                    categoryTitle.textContent = category;
+                    productList.appendChild(categoryTitle);
+
+                    const categoryContainer = document.createElement('div');
+                    categoryContainer.className = 'product-category';
+                    productList.appendChild(categoryContainer);
+
+                    plantsByCategory[category].forEach(plant => {
+                        const isAdded = cart.some(item => item.id === plant.id);
+                        const card = document.createElement('div');
+                        card.className = 'product-card';
+                        card.innerHTML = `
+                            <img src="${plant.thumbnail}" alt="${plant.name}">
+                            <h4>${plant.name}</h4>
+                            <p>$${plant.price.toFixed(2)}</p>
+                            <button class="btn add-to-cart-btn" data-id="${plant.id}" ${isAdded ? 'disabled' : ''}>
+                                ${isAdded ? 'Added to Cart' : 'Add to Cart'}
+                            </button>
+                        `;
+                        categoryContainer.appendChild(card);
+                    });
+                }
+            };
+
+            const addToCart = (plantId) => {
+                const plant = plants.find(p => p.id === plantId);
+                const itemInCart = cart.find(item => item.id === plantId);
+                if (plant && !itemInCart) {
+                    cart.push({ ...plant, quantity: 1 });
+                    saveCart();
+                    updateCartIcon();
+                }
+            };
+            
+            const handleProductEvents = () => {
+                const productList = document.getElementById('product-list');
+                if (!productList) return;
+                
+                productList.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('add-to-cart-btn')) {
+                        const plantId = parseInt(e.target.dataset.id);
+                        addToCart(plantId);
+                        e.target.disabled = true;
+                        e.target.textContent = 'Added to Cart';
+                    }
+                });
+            };
+
+            updateCartIcon();
+            renderProducts();
+            handleProductEvents();
+        });
+    </script>
+</body>
+</html>
